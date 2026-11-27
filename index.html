@@ -1,0 +1,229 @@
+
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countdown Timer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:Arial,sans-serif}
+.app{width:min(900px,calc(100% - 32px));min-height:100vh;margin:auto;display:flex;flex-direction:column;padding:28px 0}
+.setup,.controls{display:flex;justify-content:center;align-items:center;gap:10px}
+.setup input{width:75px;padding:9px;background:#101010;color:white;border:1px solid #333;border-radius:8px;text-align:center;font-size:16px}
+.setup span{color:#888;font-size:13px}
+.timer-wrap{flex:1;min-height:300px;display:grid;place-items:center}
+.timer{font:400 clamp(4rem,13vw,9rem)/1 monospace;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+.controls{margin-bottom:30px;flex-wrap:wrap}
+button{padding:9px 17px;background:transparent;color:#ddd;border:1px solid #333;border-radius:30px;cursor:pointer}
+button.primary{background:#eee;color:#000}
+button:disabled{opacity:.3;cursor:default}
+.records{border-top:1px solid #242424;padding-top:17px}
+.record-head{display:flex;justify-content:space-between;color:#777;font-size:12px;margin-bottom:13px}
+.record-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+.record{padding:11px 13px;background:#101010;border:1px solid #242424;border-radius:8px;display:flex;flex-direction:column;gap:7px}
+.record small{color:#777;font-size:11px}
+.record strong{font:18px monospace;font-variant-numeric:tabular-nums}
+.empty{color:#555;font-size:13px;padding:8px 0 15px}
+.summary{display:none;margin-top:22px;padding:17px;border:1px solid #333;border-radius:10px}
+.summary.show{display:block}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.summary label{display:block;color:#777;font-size:11px;margin-bottom:7px}
+.summary strong{font:20px monospace}
+.hint{text-align:center;color:#555;font-size:11px;margin-top:18px}
+@media(max-width:520px){
+.timer-wrap{min-height:250px}
+.summary-grid{grid-template-columns:1fr}
+.record-list{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="setup">
+    <input id="minutes" type="number" min="0" max="999" value="30">
+    <span>phút</span>
+    <input id="seconds" type="number" min="0" max="59" value="0">
+    <span>giây</span>
+  </div>
+
+  <section class="timer-wrap">
+    <div class="timer" id="timer">30:00.00</div>
+  </section>
+
+  <div class="controls">
+    <button id="undo" disabled>Undo</button>
+    <button class="primary" id="finish" disabled>Finish</button>
+    <button id="reset" disabled>Reset</button>
+  </div>
+
+  <section class="records">
+    <div class="record-head">
+      <span id="count">0 câu</span>
+      <span id="remainingTotal">—</span>
+    </div>
+    <div class="record-list" id="records">
+      <div class="empty">Chỉnh thời gian, sau đó nhấn Space để bắt đầu.</div>
+    </div>
+  </section>
+
+  <section class="summary" id="summary">
+    <div class="summary-grid">
+      <div><label>SỐ CÂU</label><strong id="sumCount">0</strong></div>
+      <div><label>TỔNG THỜI GIAN ĐÃ DÙNG</label><strong id="sumTime">00:00</strong></div>
+      <div><label>TRUNG BÌNH / CÂU</label><strong id="sumAvg">00:00</strong></div>
+    </div>
+  </section>
+  <div class="hint">SPACE · ghi nhận câu tiếp theo</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const timer=$("timer"),min=$("minutes"),sec=$("seconds");
+
+let running=false,finished=false,deadline=0,initialMs=0;
+let previousLapAt=0,records=[],raf=0,stoppedRemaining=0;
+
+function fmt(ms){
+  ms=Math.max(0,Math.floor(ms/10)*10);
+  const total=Math.floor(ms/1000);
+  const mm=Math.floor(total/60);
+  const ss=total%60;
+  const cs=Math.floor((ms%1000)/10);
+  return `${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")}.${String(cs).padStart(2,"0")}`;
+}
+
+function chosenDuration(){
+  const m=Math.max(0,Math.min(999,Number(min.value)||0));
+  const s=Math.max(0,Math.min(59,Number(sec.value)||0));
+  return (m*60+s)*1000;
+}
+
+function remaining(){return Math.max(0,deadline-performance.now())}
+
+function draw(){
+  if(!running)return;
+  const left=remaining();
+  timer.textContent=fmt(left);
+  if(left<=0){stop(true);return}
+  raf=requestAnimationFrame(draw);
+}
+
+function render(){
+  $("records").innerHTML="";
+  if(!records.length){
+    const empty=document.createElement("div");
+    empty.className="empty";
+    empty.textContent="Chỉnh thời gian, sau đó nhấn Space để bắt đầu.";
+    $("records").append(empty);
+  }else{
+    records.forEach((ms,i)=>{
+      const card=document.createElement("div");
+      card.className="record";
+      const label=document.createElement("small");
+      label.textContent=`CÂU ${String(i+1).padStart(2,"0")}`;
+      const value=document.createElement("strong");
+      value.textContent=fmt(ms);
+      card.append(label,value);
+      $("records").append(card);
+    });
+  }
+
+  $("count").textContent=`${records.length} câu`;
+  const used=initialMs-(running?remaining():finished?stoppedRemaining:initialMs);
+  $("remainingTotal").textContent=running||finished?`Đã dùng ${fmt(used)}`:"—";
+  $("undo").disabled=!records.length||finished;
+  $("finish").disabled=!running;
+  $("reset").disabled=!running&&!finished&&!records.length;
+}
+
+function start(){
+  initialMs=chosenDuration();
+  if(initialMs<=0)return;
+  running=true;
+  finished=false;
+  deadline=performance.now()+initialMs;
+  previousLapAt=performance.now();
+  $("summary").classList.remove("show");
+  min.disabled=sec.disabled=true;
+  draw();
+  render();
+}
+
+function lap(){
+  if(!running)return;
+  const now=performance.now();
+  if(now>=deadline){stop(true);return}
+  records.push(now-previousLapAt);
+  previousLapAt=now;
+  render();
+}
+
+function stop(finalLap){
+  if(!running)return;
+  const now=performance.now();
+  if(finalLap){
+    const last=Math.min(now,deadline)-previousLapAt;
+    if(last>0)records.push(last);
+  }
+  stoppedRemaining=Math.max(0,deadline-now);
+  running=false;
+  finished=true;
+  cancelAnimationFrame(raf);
+  timer.textContent=fmt(stoppedRemaining);
+
+  const total=records.reduce((a,b)=>a+b,0);
+  $("sumCount").textContent=records.length;
+  $("sumTime").textContent=fmt(total);
+  $("sumAvg").textContent=fmt(records.length?total/records.length:0);
+  $("summary").classList.add("show");
+  render();
+}
+
+function undo(){
+  if(!records.length||!running)return;
+  const removed=records.pop();
+  previousLapAt=performance.now()-removed;
+  render();
+}
+
+function reset(){
+  cancelAnimationFrame(raf);
+  running=false;
+  finished=false;
+  records=[];
+  initialMs=0;
+  stoppedRemaining=0;
+  min.disabled=sec.disabled=false;
+  timer.textContent=fmt(chosenDuration());
+  $("summary").classList.remove("show");
+  render();
+}
+
+function onSpace(){
+  if(finished)return;
+  if(!running)start();
+  else lap();
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&!e.repeat&&!e.target.matches("input,button")){
+    e.preventDefault();
+    onSpace();
+  }
+});
+
+$("undo").addEventListener("click",undo);
+$("finish").addEventListener("click",()=>stop(true));
+$("reset").addEventListener("click",reset);
+
+[min,sec].forEach(el=>el.addEventListener("input",()=>{
+  if(!running&&!finished)timer.textContent=fmt(chosenDuration());
+}));
+
+timer.textContent=fmt(chosenDuration());
+render();
+</script>
+</body>
+</html>
+  
