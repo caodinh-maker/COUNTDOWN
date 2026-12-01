@@ -4,705 +4,361 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
-<title>Countdown Timer</title>
-
+<title>Question Timer</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #000;
-  color: #fff;
-  font-family: Arial, sans-serif;
-}
-
-button, input {
-  font: inherit;
-}
-
-.app {
-  width: min(900px, calc(100% - 32px));
-  min-height: 100vh;
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  padding: 28px 0;
-}
-
-/* TIME SETTINGS */
-
-.setup {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-}
-
-.setup input {
-  width: 76px;
-  padding: 9px;
-  background: #101010;
-  color: white;
-  border: 1px solid #333;
-  border-radius: 8px;
-  text-align: center;
-  font-size: 16px;
-}
-
-.setup input:focus {
-  outline: none;
-  border-color: #888;
-}
-
-.setup span {
-  color: #888;
-  font-size: 13px;
-}
-
-/* MAIN TIMER */
-
-.timer-wrap {
-  flex: 1;
-  min-height: 300px;
-  display: grid;
-  place-items: center;
-}
-
-.timer {
-  font-family: monospace;
-  font-size: clamp(4rem, 13vw, 9rem);
-  font-weight: 400;
-  letter-spacing: -0.07em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* BUTTONS */
-
-.controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-bottom: 30px;
-}
-
-button {
-  padding: 9px 17px;
-  background: transparent;
-  color: #ddd;
-  border: 1px solid #333;
-  border-radius: 30px;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-button:hover:not(:disabled) {
-  background: #171717;
-  border-color: #777;
-}
-
-button:disabled {
-  opacity: .3;
-  cursor: default;
-}
-
-button.primary {
-  background: #eee;
-  color: #000;
-  border-color: #eee;
-}
-
-/* RECORDS */
-
-.records {
-  border-top: 1px solid #242424;
-  padding-top: 17px;
-}
-
-.record-head {
-  display: flex;
-  justify-content: space-between;
-  color: #777;
-  font-size: 12px;
-  margin-bottom: 13px;
-}
-
-.record-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-  gap: 8px;
-}
-
-.record {
-  padding: 11px 13px;
-  background: #101010;
-  border: 1px solid #242424;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.record small {
-  color: #777;
-  font-size: 11px;
-}
-
-.record strong {
-  font-family: monospace;
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-}
-
-.empty {
-  color: #555;
-  font-size: 13px;
-  padding: 8px 0 15px;
-}
-
-/* SUMMARY */
-
-.summary {
-  display: none;
-  margin-top: 22px;
-  padding: 17px;
-  border: 1px solid #333;
-  border-radius: 10px;
-}
-
-.summary.show {
-  display: block;
-}
-
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.summary label {
-  display: block;
-  color: #777;
-  font-size: 11px;
-  margin-bottom: 7px;
-}
-
-.summary strong {
-  font-family: monospace;
-  font-size: 20px;
-}
-
-.hint {
-  text-align: center;
-  color: #555;
-  font-size: 11px;
-  margin-top: 18px;
-}
-
-@media(max-width: 520px) {
-  .timer-wrap {
-    min-height: 250px;
-  }
-
-  .summary-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .record-list {
-    grid-template-columns: repeat(2, 1fr);
-  }
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+.app{width:min(900px,calc(100% - 32px));min-height:100vh;margin:auto;display:flex;flex-direction:column;padding:28px 0}
+.setup{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.setup input,.setup select{padding:9px;background:#101010;color:white;border:1px solid #333;border-radius:8px;text-align:center}
+.setup input{width:76px}
+.setup select{max-width:180px}
+.setup span{color:#888;font-size:13px}
+.timer-wrap{flex:1;min-height:300px;display:grid;place-items:center}
+.timer{font:400 clamp(4rem,13vw,9rem)/1 monospace;letter-spacing:-.07em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.controls{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:30px}
+button{padding:9px 17px;background:transparent;color:#ddd;border:1px solid #333;border-radius:30px;cursor:pointer;font-size:13px}
+button:hover:not(:disabled){background:#171717;border-color:#777}
+button:disabled{opacity:.3;cursor:default}
+button.primary{background:#eee;color:#000;border-color:#eee}
+.records{border-top:1px solid #242424;padding-top:17px}
+.record-head{display:flex;justify-content:space-between;color:#777;font-size:12px;margin-bottom:13px}
+.record-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+.record{padding:11px 13px;background:#101010;border:1px solid #242424;border-radius:8px;display:flex;flex-direction:column;gap:7px}
+.record small{color:#777;font-size:11px}
+.record strong{font:18px monospace;font-variant-numeric:tabular-nums}
+.empty{color:#555;font-size:13px;padding:8px 0 15px}
+.summary{display:none;margin-top:22px;padding:17px;border:1px solid #333;border-radius:10px}
+.summary.show{display:block}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.summary label{display:block;color:#777;font-size:11px;margin-bottom:7px}
+.summary strong{font:20px monospace}
+.hint{text-align:center;color:#555;font-size:11px;margin-top:18px}
+@media(max-width:520px){
+.timer-wrap{min-height:250px}
+.summary-grid{grid-template-columns:1fr}
+.record-list{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
-
 <body>
-
 <main class="app">
 
-  <!-- TIME SETTINGS -->
   <div class="setup">
-    <input
-      id="minutes"
-      type="number"
-      min="0"
-      max="999"
-      value="30"
-      aria-label="Phút"
-    >
+    <select id="mode" aria-label="Chế độ">
+      <option value="down">Đếm ngược</option>
+      <option value="up">Đếm xuôi</option>
+    </select>
 
-    <span>phút</span>
-
-    <input
-      id="seconds"
-      type="number"
-      min="0"
-      max="59"
-      value="0"
-      aria-label="Giây"
-    >
-
-    <span>giây</span>
+    <div id="durationSettings">
+      <input id="minutes" type="number" min="0" max="999" value="30">
+      <span>phút</span>
+      <input id="seconds" type="number" min="0" max="59" value="0">
+      <span>giây</span>
+    </div>
   </div>
 
-  <!-- TIMER -->
   <section class="timer-wrap">
     <div class="timer" id="timer">30:00.00</div>
   </section>
 
-  <!-- CONTROLS -->
   <div class="controls">
     <button id="undo" disabled>Undo</button>
-
     <button id="pause" disabled>Pause</button>
-
-    <button class="primary" id="finish" disabled>
-      Finish
-    </button>
-
+    <button class="primary" id="finish" disabled>Finish</button>
     <button id="reset" disabled>Reset</button>
   </div>
 
-  <!-- RECORDS -->
   <section class="records">
-
     <div class="record-head">
       <span id="count">0 câu</span>
       <span id="totalUsed">—</span>
     </div>
-
     <div class="record-list" id="records">
-      <div class="empty">
-        Chỉnh thời gian, sau đó nhấn Space để bắt đầu.
-      </div>
+      <div class="empty">Chỉnh chế độ, sau đó nhấn Space để bắt đầu.</div>
     </div>
-
   </section>
 
-  <!-- SUMMARY -->
   <section class="summary" id="summary">
-
     <div class="summary-grid">
-
       <div>
         <label>SỐ CÂU</label>
         <strong id="sumCount">0</strong>
       </div>
-
       <div>
         <label>TỔNG THỜI GIAN ĐÃ DÙNG</label>
         <strong id="sumTime">00:00.00</strong>
       </div>
-
       <div>
         <label>TRUNG BÌNH / CÂU</label>
         <strong id="sumAvg">00:00.00</strong>
       </div>
-
     </div>
-
   </section>
 
-  <div class="hint">
-    SPACE · ghi nhận câu tiếp theo
-  </div>
+  <div class="hint">SPACE · ghi nhận câu tiếp theo</div>
 
 </main>
 
 <script>
-
-// ELEMENTS
-
 const $ = id => document.getElementById(id);
 
 const timer = $("timer");
 const min = $("minutes");
 const sec = $("seconds");
+const mode = $("mode");
 
-
-// TIMER STATES
-
-let running = false;
 let started = false;
+let running = false;
 let paused = false;
 let finished = false;
 
-let deadline = 0;
 let initialMs = 0;
-
+let totalBeforeRun = 0;
+let runStartedAt = 0;
 let pauseStartedAt = 0;
-let pausedRemaining = 0;
-let stoppedRemaining = 0;
 
-let lapStartElapsed = 0;
-
+let lapStartTotal = 0;
 let records = [];
 let raf = 0;
 
+let audioContext = null;
 
-// FORMAT TIME
+
+// TIME FORMAT
 
 function fmt(ms) {
-
   ms = Math.max(0, Math.floor(ms / 10) * 10);
 
   const total = Math.floor(ms / 1000);
-
   const mm = Math.floor(total / 60);
   const ss = total % 60;
   const cs = Math.floor((ms % 1000) / 10);
 
-  return (
-    String(mm).padStart(2, "0") + ":" +
-    String(ss).padStart(2, "0") + "." +
-    String(cs).padStart(2, "0")
-  );
+  return `${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")}.${String(cs).padStart(2,"0")}`;
 }
 
 
-// SELECT DURATION
+// SETTINGS
 
 function chosenDuration() {
-
-  const m = Math.max(
-    0,
-    Math.min(999, Number(min.value) || 0)
-  );
-
-  const s = Math.max(
-    0,
-    Math.min(59, Number(sec.value) || 0)
-  );
+  const m = Math.max(0, Math.min(999, Number(min.value) || 0));
+  const s = Math.max(0, Math.min(59, Number(sec.value) || 0));
 
   return (m * 60 + s) * 1000;
 }
 
-
-// REMAINING TIME
-
-function remaining() {
-
-  if (paused) {
-    return pausedRemaining;
-  }
-
-  if (finished) {
-    return stoppedRemaining;
-  }
-
-  if (!started) {
-    return chosenDuration();
-  }
-
-  return Math.max(0, deadline - performance.now());
+function isCountUp() {
+  return mode.value === "up";
 }
 
 
 // TOTAL ACTIVE TIME
 
-function elapsedActive() {
+function elapsedTotal() {
+  if (!started) return 0;
 
-  return Math.max(0, initialMs - remaining());
+  if (!running) return totalBeforeRun;
+
+  return totalBeforeRun + (performance.now() - runStartedAt);
 }
 
 
-// UPDATE CLOCK
+// CURRENT QUESTION TIME
+
+function currentLap() {
+  return Math.max(0, elapsedTotal() - lapStartTotal);
+}
+
+
+// DISPLAYED TIME
+
+function displayedTime() {
+  if (!started) {
+    return isCountUp() ? 0 : chosenDuration();
+  }
+
+  if (isCountUp()) {
+    return currentLap();
+  }
+
+  if (finished) return 0;
+
+  return Math.max(0, initialMs - elapsedTotal());
+}
+
+
+// SOUND EFFECT: TING TING
+
+function playSound() {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const now = audioContext.currentTime;
+
+    function tone(frequency, start, duration, volume) {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, now + start);
+
+      gain.gain.setValueAtTime(0.0001, now + start);
+      gain.gain.exponentialRampToValueAtTime(
+        volume, now + start + 0.012
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001, now + start + duration
+      );
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      oscillator.start(now + start);
+      oscillator.stop(now + start + duration + 0.02);
+    }
+
+    tone(1046.5, 0, 0.13, 0.12);
+    tone(1318.5, 0.17, 0.16, 0.10);
+
+  } catch (error) {
+    console.warn("Không thể phát âm thanh:", error);
+  }
+}
+
+
+// TIMER DISPLAY
 
 function draw() {
-
   if (!running) return;
 
-  const left = remaining();
-
-  timer.textContent = fmt(left);
-
-  if (left <= 0) {
+  if (!isCountUp() && elapsedTotal() >= initialMs) {
+    totalBeforeRun = initialMs;
     finishSession(true);
     return;
   }
+
+  timer.textContent = fmt(displayedTime());
 
   raf = requestAnimationFrame(draw);
 }
 
 
-// RENDER RECORDS AND BUTTONS
+// RENDER RECORDS
 
 function render() {
-
   const list = $("records");
-
   list.innerHTML = "";
 
   if (records.length === 0) {
-
     const empty = document.createElement("div");
-
     empty.className = "empty";
-    empty.textContent =
-      "Chỉnh thời gian, sau đó nhấn Space để bắt đầu.";
-
+    empty.textContent = "Chỉnh chế độ, sau đó nhấn Space để bắt đầu.";
     list.append(empty);
-
   } else {
-
     records.forEach((ms, i) => {
-
       const card = document.createElement("div");
       card.className = "record";
 
       const label = document.createElement("small");
-
-      label.textContent =
-        `CÂU ${String(i + 1).padStart(2, "0")}`;
+      label.textContent = `CÂU ${String(i+1).padStart(2,"0")}`;
 
       const value = document.createElement("strong");
-
       value.textContent = fmt(ms);
 
       card.append(label, value);
-
       list.append(card);
-
     });
-
   }
 
   $("count").textContent = `${records.length} câu`;
 
   if (started) {
-    const used = initialMs - remaining();
-    $("totalUsed").textContent = `Đã dùng ${fmt(used)}`;
+    $("totalUsed").textContent = `Đã dùng ${fmt(elapsedTotal())}`;
   } else {
     $("totalUsed").textContent = "—";
   }
 
-  $("undo").disabled =
-    records.length === 0 || finished;
-
-  $("pause").disabled =
-    !started || finished;
-
-  $("pause").textContent =
-    paused ? "Resume" : "Pause";
-
-  $("finish").disabled =
-    !started || finished;
-
-  $("reset").disabled =
-    !started && records.length === 0 && !finished;
-
+  $("undo").disabled = records.length === 0 || finished;
+  $("pause").disabled = !started || finished;
+  $("pause").textContent = paused ? "Resume" : "Pause";
+  $("finish").disabled = !started || finished;
+  $("reset").disabled = !started && records.length === 0 && !finished;
 }
 
 
-// START TIMER
+// START
 
 function start() {
+  if (started || finished) return;
 
-  initialMs = chosenDuration();
+  initialMs = isCountUp() ? 0 : chosenDuration();
 
-  if (initialMs <= 0) return;
+  if (!isCountUp() && initialMs <= 0) return;
 
   started = true;
   running = true;
   paused = false;
-  finished = false;
 
-  deadline = performance.now() + initialMs;
-
-  lapStartElapsed = 0;
+  totalBeforeRun = 0;
+  runStartedAt = performance.now();
+  lapStartTotal = 0;
 
   min.disabled = true;
   sec.disabled = true;
+  mode.disabled = true;
 
   $("summary").classList.remove("show");
 
+  playSound();
   draw();
   render();
-
 }
 
 
-// RECORD A LAP
+// RECORD LAP
 
 function lap() {
-
   if (!running || paused || finished) return;
 
-  const elapsed = elapsedActive();
+  const total = elapsedTotal();
 
-  if (remaining() <= 0) {
+  if (!isCountUp() && total >= initialMs) {
+    totalBeforeRun = initialMs;
     finishSession(true);
     return;
   }
 
-  const lapTime = elapsed - lapStartElapsed;
+  const duration = total - lapStartTotal;
 
-  if (lapTime <= 0) return;
+  if (duration <= 0) return;
 
-  records.push(lapTime);
+  records.push(duration);
+  lapStartTotal = total;
 
-  lapStartElapsed = elapsed;
-
+  playSound();
   render();
 
+  // Count-up starts the next question from zero.
+  timer.textContent = fmt(0);
 }
 
 
-// PAUSE / RESUME
-
-function togglePause() {
-
-  if (!started || finished) return;
-
-  if (!paused) {
-
-    // PAUSE
-
-    paused = true;
-    running = false;
-
-    pauseStartedAt = performance.now();
-
-    pausedRemaining = Math.max(
-      0,
-      deadline - pauseStartedAt
-    );
-
-    cancelAnimationFrame(raf);
-
-    timer.textContent = fmt(pausedRemaining);
-
-  } else {
-
-    // RESUME
-
-    const now = performance.now();
-
-    deadline = now + pausedRemaining;
-
-    paused = false;
-    running = true;
-
-    draw();
-
-  }
-
-  render();
-
-}
-
-
-// UNDO LAST RECORD
-
-function undo() {
-
-  if (records.length === 0 || finished) return;
-
-  const removed = records.pop();
-
-  // Merge the removed lap into the current lap.
-
-  lapStartElapsed -= removed;
-
-  render();
-
-}
-
-
-// FINISH SESSION
-
-function finishSession(timeExpired = false) {
-
-  if (!started || finished) return;
-
-  const left = timeExpired
-    ? 0
-    : remaining();
-
-  const elapsed = initialMs - left;
-
-  // Save the current unfinished question.
-
-  const finalLap = elapsed - lapStartElapsed;
-
-  if (finalLap > 0) {
-    records.push(finalLap);
-  }
-
-  stoppedRemaining = left;
-
-  running = false;
-  paused = false;
-  finished = true;
-
-  cancelAnimationFrame(raf);
-
-  timer.textContent = fmt(stoppedRemaining);
-
-  const total = records.reduce(
-    (sum, value) => sum + value,
-    0
-  );
-
-  const average = records.length
-    ? total / records.length
-    : 0;
-
-  $("sumCount").textContent = records.length;
-
-  $("sumTime").textContent = fmt(total);
-
-  $("sumAvg").textContent = fmt(average);
-
-  $("summary").classList.add("show");
-
-  render();
-
-}
-
-
-// RESET SESSION
-
-function reset() {
-
-  cancelAnimationFrame(raf);
-
-  running = false;
-  started = false;
-  paused = false;
-  finished = false;
-
-  deadline = 0;
-  initialMs = 0;
-
-  pauseStartedAt = 0;
-  pausedRemaining = 0;
-  stoppedRemaining = 0;
-
-  lapStartElapsed = 0;
-
-  records = [];
-
-  min.disabled = false;
-  sec.disabled = false;
-
-  timer.textContent = fmt(chosenDuration());
-
-  $("summary").classList.remove("show");
-
-  render();
-
-}
-
-
-// SPACE KEY
+// SPACE
 
 function onSpace() {
-
   if (finished || paused) return;
 
   if (!started) {
@@ -710,23 +366,133 @@ function onSpace() {
   } else {
     lap();
   }
-
 }
 
-document.addEventListener("keydown", event => {
 
+// PAUSE / RESUME
+
+function togglePause() {
+  if (!started || finished) return;
+
+  if (running) {
+    // PAUSE
+    totalBeforeRun = elapsedTotal();
+    running = false;
+    paused = true;
+    pauseStartedAt = performance.now();
+
+    cancelAnimationFrame(raf);
+
+    timer.textContent = fmt(displayedTime());
+
+  } else if (paused) {
+    // RESUME
+    paused = false;
+    running = true;
+    runStartedAt = performance.now();
+
+    draw();
+  }
+
+  render();
+}
+
+
+// UNDO
+
+function undo() {
+  if (!records.length || finished) return;
+
+  const removed = records.pop();
+
+  // Restore the removed time to the current question.
+  lapStartTotal -= removed;
+
+  timer.textContent = fmt(displayedTime());
+
+  render();
+}
+
+
+// FINISH
+
+function finishSession(timeExpired = false) {
+  if (!started || finished) return;
+
+  if (timeExpired) {
+    totalBeforeRun = initialMs;
+  } else if (running) {
+    totalBeforeRun = elapsedTotal();
+  }
+
+  running = false;
+  paused = false;
+  finished = true;
+
+  cancelAnimationFrame(raf);
+
+  const finalLap = Math.max(0, totalBeforeRun - lapStartTotal);
+
+  if (finalLap > 0) {
+    records.push(finalLap);
+  }
+
+  const total = records.reduce((a,b) => a+b, 0);
+  const average = records.length ? total / records.length : 0;
+
+  timer.textContent = fmt(displayedTime());
+
+  $("sumCount").textContent = records.length;
+  $("sumTime").textContent = fmt(total);
+  $("sumAvg").textContent = fmt(average);
+
+  $("summary").classList.add("show");
+
+  render();
+}
+
+
+// RESET
+
+function reset() {
+  cancelAnimationFrame(raf);
+
+  started = false;
+  running = false;
+  paused = false;
+  finished = false;
+
+  initialMs = 0;
+  totalBeforeRun = 0;
+  runStartedAt = 0;
+  pauseStartedAt = 0;
+  lapStartTotal = 0;
+
+  records = [];
+
+  min.disabled = false;
+  sec.disabled = false;
+  mode.disabled = false;
+
+  $("summary").classList.remove("show");
+
+  timer.textContent = fmt(displayedTime());
+
+  render();
+}
+
+
+// KEYBOARD
+
+document.addEventListener("keydown", event => {
   if (
     event.code === "Space" &&
     !event.repeat &&
-    !event.target.matches("input, button")
+    !event.target.matches("input, button, select")
   ) {
-
     event.preventDefault();
-
     onSpace();
-
   }
-
 });
 
 
@@ -743,28 +509,32 @@ $("finish").addEventListener("click", () => {
 $("reset").addEventListener("click", reset);
 
 
-// UPDATE DISPLAY WHEN CHANGING DURATION
+// SETTINGS CHANGES
 
 [min, sec].forEach(input => {
-
   input.addEventListener("input", () => {
-
     if (!started) {
-      timer.textContent = fmt(chosenDuration());
+      timer.textContent = fmt(displayedTime());
     }
-
   });
+});
 
+mode.addEventListener("change", () => {
+  if (!started) {
+    $("durationSettings").style.display =
+      isCountUp() ? "none" : "block";
+
+    timer.textContent = fmt(displayedTime());
+  }
 });
 
 
-// INITIAL DISPLAY
+// INITIALIZE
 
-timer.textContent = fmt(chosenDuration());
-
+$("durationSettings").style.display = "block";
+timer.textContent = fmt(displayedTime());
 render();
 
 </script>
-
 </body>
 </html>
